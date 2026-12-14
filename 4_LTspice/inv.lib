@@ -1,0 +1,10 @@
+* inv.lib - calibrated level-1 models + CMOS inverter of size N (ECE 4203 Part B)
+* Unit inverter (N=1): Wn=100n Wp=200n L=50n -> R_eff = 10 kOhm, Cin = 0.1 fF
+.model NM NMOS (LEVEL=1 VTO=0.35  KP=166u LAMBDA=0.05)
+.model PM PMOS (LEVEL=1 VTO=-0.35 KP=83u  LAMBDA=0.05)
+.subckt inv in out vdd N=1
+M1 out in 0   0   NM W={N*100n} L=50n
+M2 out in vdd vdd PM W={N*200n} L=50n
+Cg in  0 {N*0.1f}
+Cd out 0 {N*0.1f}
+.ends inv

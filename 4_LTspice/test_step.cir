@@ -1,0 +1,43 @@
+* test_step.cir - layer 2 (driver chain) and layer 3 (wire + pad) checks
+* Open in LTspice (File > Open, type: Netlists) next to inv.lib, Run, then View > SPICE Error Log.
+* Expected: d1..d7, dw0 = 6.2 12.7 19.4 26.0 32.7 39.3 46.0 48.8 ps  (equal ~6.6 ps per stage)
+*           tpad = 5.85 ns (hand 0.69*tau = 5.74 ns), trise = 18.1 ns (hand 2.2*tau = 18.3 ns), tau = 8.32 ns
+.include inv.lib
+Vdd vdd 0 1.0
+Vstep din 0 PWL(0 0 1n 0 1.01n 1)   ; single 0->1 step at 1 ns, nothing else drives din
+X1 din s1 vdd inv N=1
+X2 s1 s2 vdd inv N=3.904
+X3 s2 s3 vdd inv N=15.24
+X4 s3 s4 vdd inv N=59.5
+X5 s4 s5 vdd inv N=232.3
+X6 s5 s6 vdd inv N=906.9
+X7 s6 s7 vdd inv N=3540
+X8 s7 w0 vdd inv N=1.382e+04
+Cw0a w0 0 40f
+Rw1 w0 w1 320
+Cw0b w1 0 40f
+Cw1a w1 0 40f
+Rw2 w1 w2 320
+Cw1b w2 0 40f
+Cw2a w2 0 40f
+Rw3 w2 w3 320
+Cw2b w3 0 40f
+Cw3a w3 0 40f
+Rw4 w3 w4 320
+Cw3b w4 0 40f
+Cw4a w4 0 40f
+Rw5 w4 pad 320
+Cw4b pad 0 40f
+Cpad pad 0 5p
+.tran 0 80n 0 1p
+.meas TRAN d1 TRIG V(din) VAL=0.5 RISE=1 TARG V(s1) VAL=0.5 CROSS=1
+.meas TRAN d2 TRIG V(din) VAL=0.5 RISE=1 TARG V(s2) VAL=0.5 CROSS=1
+.meas TRAN d3 TRIG V(din) VAL=0.5 RISE=1 TARG V(s3) VAL=0.5 CROSS=1
+.meas TRAN d4 TRIG V(din) VAL=0.5 RISE=1 TARG V(s4) VAL=0.5 CROSS=1
+.meas TRAN d5 TRIG V(din) VAL=0.5 RISE=1 TARG V(s5) VAL=0.5 CROSS=1
+.meas TRAN d6 TRIG V(din) VAL=0.5 RISE=1 TARG V(s6) VAL=0.5 CROSS=1
+.meas TRAN d7 TRIG V(din) VAL=0.5 RISE=1 TARG V(s7) VAL=0.5 CROSS=1
+.meas TRAN dw0 TRIG V(din) VAL=0.5 RISE=1 TARG V(w0) VAL=0.5 CROSS=1
+.meas TRAN tpad TRIG V(din) VAL=0.5 RISE=1 TARG V(pad) VAL=0.5 RISE=1
+.meas TRAN trise TRIG V(pad) VAL=0.1 RISE=1 TARG V(pad) VAL=0.9 RISE=1
+.end

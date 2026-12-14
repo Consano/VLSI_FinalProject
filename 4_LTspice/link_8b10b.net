@@ -1,0 +1,42 @@
+* C:\Users\jackk\Desktop\VLSI Project\partB\schematic\link_8b10b.asc
+X§X1 din s1 vdd inv N=1
+X§X2 s1 s2 vdd inv N=3.904
+X§X3 s2 s3 vdd inv N=15.24
+X§X4 s3 s4 vdd inv N=59.5
+X§X5 s4 s5 vdd inv N=232.3
+X§X6 s5 s6 vdd inv N=906.9
+X§X7 s6 s7 vdd inv N=3540
+X§X8 s7 w0 vdd inv N=1.382e+04
+Rw1 w1 w0 {320*WIRE+1m}
+Rw2 w2 w1 {320*WIRE+1m}
+Rw3 w3 w2 {320*WIRE+1m}
+Rw4 w4 w3 {320*WIRE+1m}
+Rw5 pad w4 {320*WIRE+1m}
+Cw0 w0 0 {40f*WIRE+1e-21}
+Cw1 w1 0 {80f*WIRE+1e-21}
+Cw2 w2 0 {80f*WIRE+1e-21}
+Cw3 w3 0 {80f*WIRE+1e-21}
+Cw4 w4 0 {80f*WIRE+1e-21}
+Cw5 pad 0 {40f*WIRE+1e-21}
+Cpad pad 0 {5p*PAD+1e-21}
+Vdd vdd 0 {VDD}
+* ECE 4203 Part B - 8B/10B link: 8-stage driver (logical effort, f = 3.904)  ->  2 mm wire (1.6 kOhm, 400 fF, 5 sections)  ->  pad + 5 pF off-chip load
+* Stage sizes x unit: 1, 3.90, 15.2, 59.5, 232, 907, 3542, 13831   (unit: Cin = 0.1 fF, R = 10 kOhm)
+* On-chip wire: 320 Ohm per section; 40 fF at ends, 80 fF at joints (= 5 pi-sections of 2 x 40 fF)
+* Eye measured at V(pad)
+* pad 1 pF + pin 1 pF + board/probe 3 pF
+* Data source Vdata (node din) is defined in stim_pwl.inc: 2900 bits from tb_tx.v, K.28.5 every 20 bytes
+.include inv.lib
+.include stim_pwl.inc
+.param VDD=1.0 Tr=10p NBITS=2900
+.param Tb=10n
+.step param Tb list 20n 10n 7.52n 6n
+.param WIRE=1 PAD=1
+.tran 0 {NBITS*Tb} 0 {Tb/50}
+.meas TRAN Etot INTEG -V(vdd)*I(Vdd) FROM {20*Tb} TO {(NBITS-1)*Tb}
+.meas TRAN Ebit PARAM Etot/(NBITS-21)
+* Receiver window (B2): VIL = 0.4 V, VIH = 0.6 V. Max rate found: 133 Mb/s (Tb = 7.52 ns)
+* Energy split (B4): rerun with PAD=0, then WIRE=0 PAD=0; Ebit in View > SPICE Error Log
+* Eye: export V(pad) as text, then  python eye_from_ltspice.py pad.txt
+.backanno
+.end
